@@ -1,5 +1,7 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { evaluate, simulate, type Scenario, type SensorData } from '@/services/sensors';
+import { previewPhoneVibration } from '@/services/haptics';
+import type { VibrationFeedback } from '@/services/haptics-types';
 
 type Notice = { id: number; title: string; detail: string; timestamp: number };
 type Activity = { id: number; sport: string; seconds: number; average: number | null; count: number };
@@ -9,6 +11,7 @@ function useStateModel() {
   const [reminders, setReminders] = useState(true);
   const [temperatureAlerts, setTemperatureAlerts] = useState(true);
   const [vibration, setVibration] = useState(true);
+  const [vibrationFeedback, setVibrationFeedback] = useState<VibrationFeedback | null>(null);
   const [temperatureLimit, setTemperatureLimit] = useState(37);
   const [moistureLimit, setMoistureLimit] = useState(70);
   const [scenario, setScenario] = useState<Scenario>('steady');
@@ -65,7 +68,13 @@ function useStateModel() {
     flags: latest && connected && running ? evaluate(latest, temperatureLimit, moistureLimit) : null,
     drink: () => { setWater(value => value + 1); setLastDrink(Date.now()); },
     clear: () => setSamples([]), clearNotices: () => setNotices([]),
-    previewVibration: () => notify('Shirt vibration preview', 'Demo alert sequence: two short pulses. No connected shirt or phone vibration is triggered.'),
+    vibrationFeedback,
+    previewVibration: () => {
+      if (!vibration) return;
+      const feedback = previewPhoneVibration();
+      setVibrationFeedback(feedback);
+      notify('Phone vibration preview', feedback.message);
+    },
   };
 }
 const Context = createContext<ReturnType<typeof useStateModel> | null>(null);

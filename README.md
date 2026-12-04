@@ -24,6 +24,7 @@ Use Expo Go for the simulated prototype, or `npm run web` for the browser versio
 - Temperature and sweat threshold alerts with configurable demo triggers.
 - Timed sports activities and session summaries.
 - Shirt vibration preview and cooling-zone/module-care information.
+- Tap-to-test phone vibration in Device, with unsupported/blocked-browser feedback. This requests two 200 ms buzzes separated by 150 ms; browsers cannot confirm that hardware actually vibrated.
 - Nana demo profile with local login/logout (no password or authentication service).
 - Fictional friend requests, acceptance, removal, and individually controlled mutual sharing.
 - Simulated map movement, friend-view preview, last-known offline positions, and check-in previews.
@@ -40,7 +41,7 @@ All names and map positions are fictional. No GPS API is called, no real locatio
 
 Run `npm run build` to generate static pages in `dist/`. Vercel configuration is included: import this repository with the app directory as the project root. The build command is `npm run build` and the output directory is `dist`. No environment variables or backend server are required.
 
-The product illustration is sourced from the user-supplied ENT600 assignment. Physical Bluetooth, shirt vibration, background notifications, and validated AI prediction are not implemented.
+The product illustration is sourced from the user-supplied ENT600 assignment. Physical Bluetooth, shirt vibration, background notifications, and validated AI prediction are not implemented. The phone vibration test uses the browser Vibration API where supported and is triggered only by tapping its button. Automatic sensor alerts remain in-app notifications.
 
 All readings are demonstration values. Shirt temperature does not represent core body temperature. Preferences and readings live in memory and reset on reload. Reminders appear on the dashboard while the app is open; no background notifications are scheduled.
 
