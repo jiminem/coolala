@@ -42,7 +42,8 @@
     "lint": "expo lint",
     "build": "expo export --platform web",
     "typecheck": "tsc --noEmit",
-    "check:sensors": "node scripts/check-sensors.cjs"
+    "check:sensors": "node scripts/check-sensors.cjs",
+    "check:friends": "node scripts/check-friends.cjs"
   },
   "private": true
 }

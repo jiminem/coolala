@@ -24,6 +24,16 @@ Use Expo Go for the simulated prototype, or `npm run web` for the browser versio
 - Temperature and sweat threshold alerts with configurable demo triggers.
 - Timed sports activities and session summaries.
 - Shirt vibration preview and cooling-zone/module-care information.
+- Nana demo profile with local login/logout (no password or authentication service).
+- Fictional friend requests, acceptance, removal, and individually controlled mutual sharing.
+- Simulated map movement, friend-view preview, last-known offline positions, and check-in previews.
+- Badminton, tennis, walking, cycling, hiking, and the original sports.
+
+## Friends and profile demo
+
+Open Profile, keep the name Nana, and select Log in. Open Friends, start demo sharing, then explicitly enable a friend who may see Nana. Select a friend and open Friend preview to see the reverse view. The demo controls act out each fictional friend's consent and online state. Add a fictional friend, simulate acceptance, and enable their sharing to add them to the map. Logout turns off Nana's sharing with everyone.
+
+All names and map positions are fictional. No GPS API is called, no real location is collected, and no messages or emergency alerts are sent. Profiles and friend state are in memory and reset on reload. This is not secure authentication or a missing-person rescue service. A real version would need authenticated accounts, consent-enforced server permissions, and clearly marked stale positions; browser background location cannot be relied on.
 
 ## Web deployment
 
