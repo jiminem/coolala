@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react';
 
 export function PhoneFrame({ children }: { children: ReactNode }) {
+  if (!__DEV__) return <>{children}</>;
+
   return <div className="phone-stage">
     <style>{`
       .phone-stage {
