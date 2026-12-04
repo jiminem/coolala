@@ -20,7 +20,7 @@ Use Expo Go for the simulated prototype, or `npm run web` for the browser versio
 - Demo device connect/disconnect controls.
 - Hydration logging and configurable foreground reminder intervals.
 - Shared state across all four Expo Router tabs.
-- Dark phone-frame web preview with the assignment's shirt illustration.
+- Responsive full-screen web application with the assignment's shirt illustration.
 - Temperature and sweat threshold alerts with configurable demo triggers.
 - Timed sports activities and session summaries.
 - Shirt vibration preview and cooling-zone/module-care information.

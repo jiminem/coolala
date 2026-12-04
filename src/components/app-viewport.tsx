@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
 
-export function PhoneFrame({ children }: { children: ReactNode }) {
+export function AppViewport({ children }: { children: ReactNode }) {
   return <>{children}</>;
 }
