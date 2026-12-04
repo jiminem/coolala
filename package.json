@@ -43,7 +43,8 @@
     "build": "expo export --platform web",
     "typecheck": "tsc --noEmit",
     "check:sensors": "node scripts/check-sensors.cjs",
-    "check:friends": "node scripts/check-friends.cjs"
+    "check:friends": "node scripts/check-friends.cjs",
+    "check:activity": "node scripts/check-activity.cjs"
   },
   "private": true
 }

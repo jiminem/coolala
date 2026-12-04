@@ -1,24 +1,41 @@
-import { Text, View } from 'react-native';
+import { useState } from 'react';
+import { Pressable, Text, View } from 'react-native';
 import { Button, Card, Choices, Copy, Heading, Screen, s, useSensors } from '@/components/coolala';
 import { duration } from '@/services/sensors';
 import { RoutePlayback } from '@/components/route-playback';
+import { sports, isRouteSport, type ActivityRecord } from '@/services/activity-session';
+
+function Summary({ record }: { record: ActivityRecord }) {
+  return <View style={{ gap: 12 }}><View style={s.row}><Heading>{record.sport}</Heading><Text style={s.pill}>{duration(record.seconds)} ACTIVE</Text></View>
+    <Copy>{new Date(record.id).toLocaleString()}</Copy>
+    {record.distance !== null && <Copy>Simulated distance: {(record.distance / 1000).toFixed(2)} km</Copy>}
+    <Copy>Average surface temperature: {record.average === null ? '--' : `${record.average.toFixed(1)} C`} / moisture: {record.moisture === null ? '--' : `${Math.round(record.moisture)}%`}</Copy>
+    <Text style={s.label}>{record.count} SIMULATED READINGS</Text>
+  </View>;
+}
 export default function Activity() {
   const state = useSensors();
-  const recent = state.samples.slice(-24);
-  return <Screen title="Every session tells a story." subtitle="ACTIVITY / TEMPERATURE HISTORY">
-    <RoutePlayback />
-    <Card><Heading>{state.session ? `${state.session.sport} in progress` : 'Choose your activity'}</Heading>
-      {state.session ? <Text style={s.number}>{duration(state.elapsed)}</Text> : <Choices values={['Running', 'Walking', 'Badminton', 'Tennis', 'Football', 'Futsal', 'Cycling', 'Hiking', 'Gym', 'Outdoor']} value={state.sport} onChange={state.setSport} />}
-      <Button title={state.session ? 'Finish and save activity' : 'Start activity'} onPress={state.session ? state.finish : state.start} />
-      <Copy>Activity duration is timed. Sensor readings are simulated and recorded only while connected and running.</Copy>
-    </Card>
-    <Card><Heading>Surface temperature history</Heading><Copy>Last {recent.length} samples / fixed 32-40 C chart scale</Copy>
-      {recent.length ? <View accessibilityLabel="Recent simulated temperature readings; individual readings listed below" style={{ height: 144, flexDirection: 'row', alignItems: 'flex-end', gap: 3 }}>{recent.map(sample => <View key={sample.timestamp} style={{ flex: 1, height: Math.min(144, Math.max(4, (sample.temperature - 32) * 18)), borderRadius: 4, backgroundColor: sample.temperature >= state.temperatureLimit ? '#F09A7C' : '#E85C76' }} />)}</View> : <Copy>No readings yet. Connect the preview device and resume simulation.</Copy>}
-      <View style={s.row}><Text style={s.copy}>32 C baseline</Text><Text style={s.copy}>Latest sample on right</Text></View>
-      <Button title={state.running ? 'Pause sensor simulation' : 'Resume sensor simulation'} onPress={() => state.setRunning(!state.running)} secondary />
-    </Card>
-    <Card><Heading>Saved activities</Heading>{state.records.length ? state.records.map(record => <View key={record.id} style={{ gap: 5 }}><View style={s.row}><Heading>{record.sport}</Heading><Text style={s.pill}>{duration(record.seconds)}</Text></View><Copy>{new Date(record.id).toLocaleString()} / {record.count} readings / Average {record.average === null ? '--' : record.average.toFixed(1)} C</Copy></View>) : <Copy>Finish an activity to see its duration and average simulated surface temperature here.</Copy>}</Card>
-    <Card><Heading>Recent readings</Heading>{state.samples.slice(-8).reverse().map(sample => <View key={sample.timestamp} style={s.row}><Text style={s.copy}>{new Date(sample.timestamp).toLocaleTimeString()}</Text><Text style={s.copy}>{sample.temperature.toFixed(1)} C / {sample.moisture}% moisture</Text></View>)}{!state.samples.length && <Copy>Waiting for a sample.</Copy>}</Card>
-    <Button title="Clear temperature history" onPress={state.clear} secondary /><Copy>Clears the chart and sample list. Saved activity summaries remain until reload.</Copy>
+  const [showHistory, setShowHistory] = useState(false);
+  const [selectedRecord, setSelectedRecord] = useState<number | null>(null);
+  const readings = state.session ? state.activitySamples : [];
+  const recent = readings.slice(-24);
+  const latest = readings.at(-1);
+  return <Screen title="Move with purpose." subtitle="ACTIVITY / YOUR SESSION">
+    {state.lastRecord && !state.session ? <Card dark><Text style={s.pill}>SESSION SAVED</Text><Summary record={state.lastRecord} /><Button title="Choose next activity" onPress={state.dismissSummary} /><Copy>Saved for this visit. Reloading clears activity history.</Copy></Card> : <>
+      {!state.session && <Card><Heading>What are you doing today?</Heading><Choices values={sports} value={state.sport} onChange={state.setSport} /><Copy>{isRouteSport(state.sport) ? 'Route session: active time, simulated distance and pace, plus shirt readings.' : 'Court or gym session: active time and shirt readings. No route map or pace.'}</Copy></Card>}
+      <RoutePlayback />
+      <View style={s.grid}><View style={s.cell}><Card><Text style={s.label}>SURFACE TEMPERATURE</Text><Text style={s.number}>{latest?.temperature.toFixed(1) ?? '--'}<Text style={{ fontSize: 16 }}> C</Text></Text></Card></View><View style={s.cell}><Card><Text style={s.label}>MOISTURE</Text><Text style={s.number}>{latest?.moisture ?? '--'}<Text style={{ fontSize: 16 }}> %</Text></Text></Card></View></View>
+      <Copy>{!state.session ? 'Shirt readings appear after you start.' : state.paused ? 'Session paused. Readings and route progress are frozen.' : !state.connected ? 'Shirt disconnected. Timer continues, but no new sensor readings are recorded.' : !state.running ? 'Sensor simulation is paused in Device. Timer continues without new readings.' : 'Simulated shirt readings update every 2 seconds.'}</Copy>
+      {state.session && <Card><Pressable accessibilityRole="button" accessibilityState={{ expanded: showHistory }} onPress={() => setShowHistory(!showHistory)} style={[s.row, { minHeight: 44 }]}><Heading>Session sensor history</Heading><Text style={s.pill}>{showHistory ? 'HIDE -' : 'SHOW +'}</Text></Pressable>{showHistory && <>
+        <Copy>Only readings from this session. Paused periods are excluded.</Copy>
+        {recent.length ? <View accessibilityLabel="Session surface-temperature chart; recent readings below" style={{ height: 120, flexDirection: 'row', alignItems: 'flex-end', gap: 3 }}>{recent.map(sample => <View key={sample.timestamp} style={{ flex: 1, height: Math.min(120, Math.max(4, (sample.temperature - 32) * 15)), borderRadius: 4, backgroundColor: sample.temperature >= state.temperatureLimit ? '#F09A7C' : '#E85C76' }} />)}</View> : <Copy>No session readings yet. Check the connection in Device.</Copy>}
+        <Copy>32-40 C chart scale / latest sample on the right</Copy>
+        {readings.slice(-4).reverse().map(sample => <View key={sample.timestamp} style={s.row}><Text style={s.copy}>{new Date(sample.timestamp).toLocaleTimeString()}</Text><Text style={s.copy}>{sample.temperature.toFixed(1)} C / {sample.moisture}%</Text></View>)}
+      </>}</Card>}
+    </>}
+    <Heading>Recent activities</Heading>
+    {!state.records.length && <Card><Copy>Your finished sessions will appear here. Choose a sport and tap Start to begin.</Copy></Card>}
+    {state.records.map(record => <Card key={record.id}><Pressable accessibilityRole="button" accessibilityState={{ expanded: selectedRecord === record.id }} onPress={() => setSelectedRecord(selectedRecord === record.id ? null : record.id)} style={[s.row, { minHeight: 44 }]}><View style={{ gap: 5 }}><Heading>{record.sport}</Heading><Text style={s.copy}>{new Date(record.id).toLocaleDateString()} / {duration(record.seconds)} active{record.distance !== null ? ` / ${(record.distance / 1000).toFixed(2)} km` : ''}</Text></View><Text style={s.pill}>{selectedRecord === record.id ? '-' : '+'}</Text></Pressable>{selectedRecord === record.id && <Summary record={record} />}</Card>)}
+    <Copy>Simulated sessions. Routes are fictional; no GPS is collected. History stays on this page visit and resets on reload.</Copy>
   </Screen>;
 }

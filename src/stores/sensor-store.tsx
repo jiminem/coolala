@@ -2,9 +2,9 @@ import { createContext, useContext, useEffect, useRef, useState, type ReactNode 
 import { evaluate, simulate, type Scenario, type SensorData } from '@/services/sensors';
 import { previewPhoneVibration } from '@/services/haptics';
 import type { VibrationFeedback } from '@/services/haptics-types';
+import { elapsedMs, pauseSession, resumeSession, summarizeSession, type ActivitySession, type ActivityRecord } from '@/services/activity-session';
 
 type Notice = { id: number; title: string; detail: string; timestamp: number };
-type Activity = { id: number; sport: string; seconds: number; average: number | null; count: number };
 function useStateModel() {
   const [connected, setConnected] = useState(true);
   const [running, setRunning] = useState(true);
@@ -22,8 +22,11 @@ function useStateModel() {
   const [samples, setSamples] = useState<SensorData[]>([]);
   const [notices, setNotices] = useState<Notice[]>([]);
   const [sport, setSport] = useState('Running');
-  const [session, setSession] = useState<{ started: number; sport: string } | null>(null);
-  const [records, setRecords] = useState<Activity[]>([]);
+  const [session, setSession] = useState<ActivitySession | null>(null);
+  const [records, setRecords] = useState<ActivityRecord[]>([]);
+  const [lastRecord, setLastRecord] = useState<ActivityRecord | null>(null);
+  const [activitySamples, setActivitySamples] = useState<SensorData[]>([]);
+  const sessionRef = useRef<ActivitySession | null>(null);
   const sessionSamples = useRef<SensorData[]>([]);
   const triggered = useRef({ temperature: false, sweat: false, hydration: false });
   const sequence = useRef(0);
@@ -39,7 +42,10 @@ function useStateModel() {
       if (!connected || !running) return;
       const sample = simulate(timestamp, scenario);
       setSamples(old => [...old, sample].slice(-120));
-      if (session) sessionSamples.current.push(sample);
+      if (sessionRef.current && sessionRef.current.resumedAt !== null) {
+        sessionSamples.current.push(sample);
+        setActivitySamples(old => [...old, sample].slice(-120));
+      }
       const flags = evaluate(sample, temperatureLimit, moistureLimit);
       const temperature = flags.temperature && temperatureAlerts;
       const sweat = flags.sweat && reminders;
@@ -51,11 +57,39 @@ function useStateModel() {
     return () => clearInterval(timer);
   }, [connected, running, scenario, temperatureLimit, moistureLimit, temperatureAlerts, reminders, minutes, lastDrink, vibration, session]);
 
-  const start = () => { sessionSamples.current = []; setSession({ started: Date.now(), sport }); };
+  useEffect(() => {
+    if (!session || session.resumedAt === null) return;
+    const clock = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(clock);
+  }, [session]);
+
+  const start = () => {
+    if (sessionRef.current) return;
+    const time = Date.now();
+    const next = { started: time, sport, activeMs: 0, resumedAt: time };
+    sessionSamples.current = [];
+    setActivitySamples([]);
+    sessionRef.current = next;
+    setSession(next);
+    setNow(time);
+    setLastRecord(null);
+  };
+  const togglePause = () => {
+    const current = sessionRef.current;
+    if (!current) return;
+    const time = Date.now();
+    const next = current.resumedAt === null ? resumeSession(current, time) : pauseSession(current, time);
+    sessionRef.current = next;
+    setSession(next);
+    setNow(time);
+  };
   const finish = () => {
-    if (!session) return;
-    const data = sessionSamples.current;
-    setRecords(old => [{ id: session.started, sport: session.sport, seconds: Math.floor((Date.now() - session.started) / 1000), average: data.length ? data.reduce((sum, item) => sum + item.temperature, 0) / data.length : null, count: data.length }, ...old].slice(0, 30));
+    const current = sessionRef.current;
+    if (!current) return;
+    const record = summarizeSession(current, Date.now(), sessionSamples.current);
+    setRecords(old => [record, ...old].slice(0, 30));
+    setLastRecord(record);
+    sessionRef.current = null;
     setSession(null);
   };
   const latest = samples.at(-1);
@@ -63,7 +97,10 @@ function useStateModel() {
     connected, setConnected, running, setRunning, reminders, setReminders, minutes, setMinutes,
     temperatureAlerts, setTemperatureAlerts, vibration, setVibration, temperatureLimit, setTemperatureLimit,
     moistureLimit, setMoistureLimit, scenario, setScenario, water, samples, notices, sport, setSport,
-    session, records, start, finish, elapsed: session ? Math.max(0, Math.floor((now - session.started) / 1000)) : 0,
+    session, records, lastRecord, start, finish, togglePause, paused: !!session && session.resumedAt === null,
+    elapsed: session ? Math.floor(elapsedMs(session, now) / 1000) : 0,
+    dismissSummary: () => setLastRecord(null),
+    activitySamples,
     due: reminders && now - lastDrink >= minutes * 60000,
     flags: latest && connected && running ? evaluate(latest, temperatureLimit, moistureLimit) : null,
     drink: () => { setWater(value => value + 1); setLastDrink(Date.now()); },

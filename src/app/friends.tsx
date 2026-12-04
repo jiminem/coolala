@@ -5,7 +5,6 @@ import { Button, Card, Choices, Copy, Heading, Screen, s } from '@/components/co
 import { FriendsMap, type MapMarker } from '@/components/friends-map';
 import { useProfile } from '@/stores/profile-store';
 import { canViewFriend, canViewMe, distanceLabel, locationAge } from '@/services/friends-demo';
-import { RoutePlayback } from '@/components/route-playback';
 
 export default function Friends() {
   const profile = useProfile();
@@ -23,7 +22,6 @@ export default function Friends() {
   const previewMarkers: MapMarker[] = friendCanSeeMe ? [{ id: 'me', name: profile.name, ...profile.position, stale: false, self: true }] : [];
   return <Screen title="Your circle, a little closer." subtitle="FRIENDS / SIMULATED LOCATION">
     <View style={s.row}><Text style={s.pill}>FICTIONAL LOCATIONS ONLY</Text><Text style={s.copy}>{visible.length} friends sharing</Text></View>
-    <RoutePlayback />
     <Card dark><View style={s.row}><Heading>{profile.sharing ? 'Your sharing is on' : 'Your sharing is off'}</Heading><Text style={s.pill}>{profile.viewers.length} VIEWERS</Text></View><Copy>{profile.sharing ? 'Choose who can see you using the switches below. You can stop sharing at any time.' : 'Start preview sharing, then enable individual accepted friends. Nothing is shared automatically.'}</Copy><Button title={profile.sharing ? 'Stop sharing with everyone' : 'Start location sharing'} onPress={profile.sharing ? profile.stopSharing : profile.startSharing} /></Card>
     <Choices values={['My view', 'Friend preview']} value={perspective} onChange={setPerspective} />
     {perspective === 'My view' ? <><FriendsMap markers={markers} selected={selected} onSelect={setSelected} /><Copy>Tap a marker to select it. Rose = friend sharing; coral = you; grey = an offline friend&apos;s last known preview position.</Copy></> : <Card><Heading>What can {chosen?.name ?? 'a friend'} see?</Heading><Copy>This is a local role preview, not a real friend&apos;s account. Select a friend below to inspect their view of your position.</Copy><FriendsMap markers={previewMarkers} selected="me" onSelect={() => {}} /><Copy>{friendCanSeeMe ? `${chosen?.name} can see ${profile.name}'s simulated position because you explicitly enabled sharing with them.` : `${chosen?.name ?? 'This friend'} cannot see your position. Both an accepted friendship and your sharing permission are needed.`}</Copy></Card>}

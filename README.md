@@ -16,7 +16,7 @@ Use Expo Go for the simulated prototype, or `npm run web` for the browser versio
 
 - Dashboard with simulated shirt temperature, moisture, and battery status.
 - Two-second sensor updates and a rolling history of up to 120 samples.
-- Activity chart, recent readings, pause/resume, and history clearing.
+- One activity session with Start, Pause/Resume, Finish, and a saved summary. Paused time and readings are excluded.
 - Demo device connect/disconnect controls.
 - Hydration logging and configurable foreground reminder intervals.
 - Shared state across all four Expo Router tabs.
@@ -28,7 +28,7 @@ Use Expo Go for the simulated prototype, or `npm run web` for the browser versio
 - Nana demo profile with local login/logout (no password or authentication service).
 - Fictional friend requests, acceptance, removal, and individually controlled mutual sharing.
 - Simulated map movement, friend-view preview, last-known offline positions, and check-in previews.
-- Strava-style fictional route playback with an red trail, moving marker, cumulative distance, route time, and pause/replay/speed controls in Activity and Friends.
+- Light fictional route map with a red trail, moving marker, distance, and pace, all driven by the activity timer. Court and gym sports hide route metrics.
 - Badminton, tennis, walking, cycling, hiking, and the original sports.
 
 ## Friends and profile demo
@@ -36,6 +36,10 @@ Use Expo Go for the simulated prototype, or `npm run web` for the browser versio
 Open Profile, keep the name Nana, and select Log in. Open Friends, start demo sharing, then explicitly enable a friend who may see Nana. Select a friend and open Friend preview to see the reverse view. The demo controls act out each fictional friend's consent and online state. Add a fictional friend, simulate acceptance, and enable their sharing to add them to the map. Logout turns off Nana's sharing with everyone.
 
 All names and map positions are fictional. No GPS API is called, no real location is collected, and no messages or emergency alerts are sent. Profiles and friend state are in memory and reset on reload. This is not secure authentication or a missing-person rescue service. A real version would need authenticated accounts, consent-enforced server permissions, and clearly marked stale positions; browser background location cannot be relied on.
+
+## Activity flow
+
+Choose a sport before starting. Running, walking, cycling, hiking, and outdoor sessions show the fictional route; badminton, tennis, football, futsal, and gym focus on duration and shirt readings. Start begins a single timer shared across screens. Pause freezes active time, route progress, and session sample collection. Finish saves active duration, optional simulated distance, average temperature/moisture, and sample count. Sensor history is expandable and contains only the current session's readings. Recent activities can be expanded to view summaries. The independent speed-controlled route player has been removed.
 
 ## Web deployment
 
@@ -53,6 +57,7 @@ Real Bluetooth is not implemented. Before adding it, confirm the ESP32 BLE servi
 
 ```sh
 npx tsc --noEmit
+node scripts/check-activity.cjs
 npx expo lint
 npx expo export --platform web
 ```

@@ -1,0 +1,34 @@
+﻿const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const ts = require('typescript');
+const vm = require('node:vm');
+function load(name) {
+ const output = ts.transpileModule(fs.readFileSync('src/services/' + name + '.ts', 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText;
+ const context = { exports: {}, require: name => load(name.replace('./', '')) };
+ vm.runInNewContext(output, context);
+ return context.exports;
+}
+const { elapsedMs, pauseSession, resumeSession, summarizeSession, sessionDistance, routeProgress, isRouteSport } = load('activity-session');
+const session = { started: 1000, sport: 'Running', activeMs: 0, resumedAt: 1000 };
+assert.equal(elapsedMs(session, 6000), 5000);
+const paused = pauseSession(session, 6000);
+assert.equal(elapsedMs(paused, 99000), 5000, 'Paused time must not accumulate');
+assert.equal(elapsedMs(pauseSession(paused, 99000), 100000), 5000, 'Repeated pause is idempotent');
+const resumed = resumeSession(paused, 10000);
+assert.equal(elapsedMs(resumed, 13000), 8000, 'Resume excludes break');
+assert.equal(resumeSession(resumed, 12000).resumedAt, 10000, 'Repeated resume does not lose time');
+assert.equal(routeProgress(8), 4);
+assert.equal(routeProgress(9999), 80);
+assert.equal(sessionDistance('Badminton', 60), null);
+assert.equal(isRouteSport('Tennis'), false);
+assert.equal(isRouteSport('Hiking'), true);
+assert.ok(sessionDistance('Running', 30) > 0);
+const samples = [{temperature:34,moisture:40},{temperature:36,moisture:60}];
+const record = summarizeSession(resumed, 13000, samples);
+assert.equal(record.seconds, 8);
+assert.equal(record.average, 35);
+assert.equal(record.moisture, 50);
+assert.equal(record.count, 2);
+assert.equal(summarizeSession(paused, 99000, []).average, null);
+assert.equal(summarizeSession({...session, sport:'Gym'}, 6000, []).distance, null);
+console.log('17 session timing, pause/resume, summary, and sport-mode checks passed.');
