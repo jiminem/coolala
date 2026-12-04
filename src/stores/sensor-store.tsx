@@ -43,8 +43,8 @@ function useStateModel() {
       const flags = evaluate(sample, temperatureLimit, moistureLimit);
       const temperature = flags.temperature && temperatureAlerts;
       const sweat = flags.sweat && reminders;
-      if (temperature && !triggered.current.temperature) notify('Surface temperature threshold reached', `${sample.temperature.toFixed(1)} C meets your ${temperatureLimit} C demo threshold.${vibration ? ' Shirt vibration signal previewed; no hardware command sent.' : ''}`);
-      if (sweat && !triggered.current.sweat) notify('Sweat awareness reminder', 'Moisture reached your demo threshold. Consider a hydration check-in. Moisture does not measure hydration status.');
+      if (temperature && !triggered.current.temperature) notify('Surface temperature threshold reached', `${sample.temperature.toFixed(1)} C meets your ${temperatureLimit} C preview threshold.${vibration ? ' Shirt vibration signal previewed; no hardware command sent.' : ''}`);
+      if (sweat && !triggered.current.sweat) notify('Sweat awareness reminder', 'Moisture reached your preview threshold. Consider a hydration check-in. Moisture does not measure hydration status.');
       triggered.current.temperature = temperature;
       triggered.current.sweat = sweat;
     }, 2000);

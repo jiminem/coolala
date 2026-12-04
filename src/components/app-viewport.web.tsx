@@ -4,7 +4,7 @@ export function AppViewport({ children }: { children: ReactNode }) {
   return <div className="coolala-web-app">
     <title>Coolala | Smart Cooling Sportswear</title>
     <style>{`
-      html, body, #root { margin: 0; width: 100%; height: 100%; background: #101713; }
+      html, body, #root { margin: 0; width: 100%; height: 100%; background: #180E10; }
       body { overscroll-behavior: none; }
       .coolala-web-app {
         display: flex; flex-direction: column;
@@ -14,11 +14,11 @@ export function AppViewport({ children }: { children: ReactNode }) {
         padding-left: env(safe-area-inset-left, 0px);
         padding-right: env(safe-area-inset-right, 0px);
         padding-bottom: env(safe-area-inset-bottom, 0px);
-        background: #101713;
+        background: #180E10;
       }
       .coolala-web-app > div { flex: 1; min-height: 0; }
       .coolala-web-app a, .coolala-web-app [role="button"] { touch-action: manipulation; }
-      .coolala-web-app :focus-visible { outline: 2px solid #b7e49c; outline-offset: -3px; }
+      .coolala-web-app :focus-visible { outline: 2px solid #ff8d97; outline-offset: -3px; }
     `}</style>
     {children}
   </div>;

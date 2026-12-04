@@ -13,7 +13,7 @@ export default function Activity() {
       <Copy>Activity duration is timed. Sensor readings are simulated and recorded only while connected and running.</Copy>
     </Card>
     <Card><Heading>Surface temperature history</Heading><Copy>Last {recent.length} samples / fixed 32-40 C chart scale</Copy>
-      {recent.length ? <View accessibilityLabel="Recent simulated temperature readings; individual readings listed below" style={{ height: 144, flexDirection: 'row', alignItems: 'flex-end', gap: 3 }}>{recent.map(sample => <View key={sample.timestamp} style={{ flex: 1, height: Math.min(144, Math.max(4, (sample.temperature - 32) * 18)), borderRadius: 4, backgroundColor: sample.temperature >= state.temperatureLimit ? '#F09A7C' : '#A7CE8D' }} />)}</View> : <Copy>No readings yet. Connect the demo device and resume simulation.</Copy>}
+      {recent.length ? <View accessibilityLabel="Recent simulated temperature readings; individual readings listed below" style={{ height: 144, flexDirection: 'row', alignItems: 'flex-end', gap: 3 }}>{recent.map(sample => <View key={sample.timestamp} style={{ flex: 1, height: Math.min(144, Math.max(4, (sample.temperature - 32) * 18)), borderRadius: 4, backgroundColor: sample.temperature >= state.temperatureLimit ? '#F09A7C' : '#E85C76' }} />)}</View> : <Copy>No readings yet. Connect the preview device and resume simulation.</Copy>}
       <View style={s.row}><Text style={s.copy}>32 C baseline</Text><Text style={s.copy}>Latest sample on right</Text></View>
       <Button title={state.running ? 'Pause sensor simulation' : 'Resume sensor simulation'} onPress={() => state.setRunning(!state.running)} secondary />
     </Card>

@@ -58,7 +58,7 @@ function useProfileModel() {
     viewers: friends.filter(friend => canViewMe(friend, loggedIn, sharing)),
     removeFriend: (id: string) => setFriends(old => old.filter(friend => friend.id !== id)),
     sendCheckIn: () => { if (loggedIn) { setCheckIn('I am OK. Taking a break at the park.'); setHelp(false); } },
-    previewHelp: () => { if (loggedIn) { setHelp(true); setCheckIn('Demo: I need a check-in from my friends.'); } },
+    previewHelp: () => { if (loggedIn) { setHelp(true); setCheckIn('Preview: I need a check-in from my friends.'); } },
   };
 }
 const Context = createContext<ReturnType<typeof useProfileModel> | null>(null);
