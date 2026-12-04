@@ -27,6 +27,7 @@ Use Expo Go for the simulated prototype, or `npm run web` for the browser versio
 - Nana demo profile with local login/logout (no password or authentication service).
 - Fictional friend requests, acceptance, removal, and individually controlled mutual sharing.
 - Simulated map movement, friend-view preview, last-known offline positions, and check-in previews.
+- Strava-style fictional route playback with an orange trail, moving marker, cumulative distance, route time, and pause/replay/speed controls in Activity and Friends.
 - Badminton, tennis, walking, cycling, hiking, and the original sports.
 
 ## Friends and profile demo

@@ -1,0 +1,16 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const ts = require('typescript');
+const vm = require('node:vm');
+const output = ts.transpileModule(fs.readFileSync('src/services/route-demo.ts', 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText;
+const context = { exports: {} };
+vm.runInNewContext(output, context);
+const { demoRoute, routeDistance } = context.exports;
+assert.equal(demoRoute.length, 81);
+assert.equal(routeDistance(0), 0);
+assert.equal(routeDistance(-10), 0);
+assert.equal(routeDistance(999), routeDistance(80));
+assert.equal(demoRoute[0].x, demoRoute.at(-1).x);
+assert.equal(demoRoute[0].y, demoRoute.at(-1).y);
+for (let i = 1; i < demoRoute.length; i++) assert.ok(routeDistance(i) > routeDistance(i - 1));
+console.log('Route bounds, closed loop, and cumulative distance checks passed.');

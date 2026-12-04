@@ -1,10 +1,12 @@
 import { Text, View } from 'react-native';
 import { Button, Card, Choices, Copy, Heading, Screen, s, useSensors } from '@/components/coolala';
 import { duration } from '@/services/sensors';
+import { RoutePlayback } from '@/components/route-playback';
 export default function Activity() {
   const state = useSensors();
   const recent = state.samples.slice(-24);
   return <Screen title="Every session tells a story." subtitle="ACTIVITY / TEMPERATURE HISTORY">
+    <RoutePlayback />
     <Card><Heading>{state.session ? `${state.session.sport} in progress` : 'Choose your activity'}</Heading>
       {state.session ? <Text style={s.number}>{duration(state.elapsed)}</Text> : <Choices values={['Running', 'Walking', 'Badminton', 'Tennis', 'Football', 'Futsal', 'Cycling', 'Hiking', 'Gym', 'Outdoor']} value={state.sport} onChange={state.setSport} />}
       <Button title={state.session ? 'Finish and save activity' : 'Start activity'} onPress={state.session ? state.finish : state.start} />
