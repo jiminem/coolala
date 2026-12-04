@@ -1,0 +1,16 @@
+﻿const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const ts = require('typescript');
+const vm = require('node:vm');
+const output = ts.transpileModule(fs.readFileSync('src/services/sensors.ts', 'utf8'), {compilerOptions: {module: ts.ModuleKind.CommonJS}}).outputText;
+const context = {exports: {}};
+vm.runInNewContext(output, context);
+const {simulate, evaluate, duration} = context.exports;
+assert.equal(evaluate(simulate(0, 'warm'), 37, 70).temperature, true);
+assert.equal(evaluate(simulate(0, 'steady'), 37, 70).temperature, false);
+assert.equal(evaluate(simulate(0, 'sweat'), 37, 70).sweat, true);
+assert.equal(evaluate(simulate(0, 'sweat'), 37, 90).sweat, false);
+assert.equal(evaluate({temperature:37,moisture:70},37,70).temperature,true);
+assert.equal(evaluate({temperature:37,moisture:70},37,70).sweat,true);
+assert.equal(duration(125), '2:05');
+console.log('7 sensor scenario, threshold boundary, and duration checks passed.');

@@ -1,98 +1,24 @@
-import * as Device from 'expo-device';
-import { Platform, StyleSheet } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-
-import { AnimatedIcon } from '@/components/animated-icon';
-import { HintRow } from '@/components/hint-row';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { WebBadge } from '@/components/web-badge';
-import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
-
-function getDevMenuHint() {
-  if (Platform.OS === 'web') {
-    return <ThemedText type="small">use browser devtools</ThemedText>;
-  }
-  if (Device.isDevice) {
-    return (
-      <ThemedText type="small">
-        shake device or press <ThemedText type="code">m</ThemedText> in terminal
-      </ThemedText>
-    );
-  }
-  const shortcut = Platform.OS === 'android' ? 'cmd+m (or ctrl+m)' : 'cmd+d';
-  return (
-    <ThemedText type="small">
-      press <ThemedText type="code">{shortcut}</ThemedText>
-    </ThemedText>
-  );
+import { Text, View } from 'react-native';
+import { Button, Card, Copy, Heading, Screen, s, useSensors } from '@/components/coolala';
+import { duration } from '@/services/sensors';
+export default function Dashboard() {
+  const state = useSensors();
+  const sample = state.samples.at(-1);
+  const live = state.connected && state.running;
+  const warm = state.temperatureAlerts && state.flags?.temperature;
+  const sweat = state.reminders && state.flags?.sweat;
+  return <Screen title="Stay in your element." subtitle="OVERVIEW / SMART COOLING SPORTSWEAR">
+    <Card dark><View style={s.row}><Text style={s.pill}>{live ? 'SIMULATION LIVE' : 'READINGS PAUSED'}</Text><Text style={s.copy}>Shirt 01 / {state.connected ? '85% battery (demo)' : 'Disconnected'}</Text></View><Text style={{ color: '#EDF4E9', fontSize: 27, fontWeight: '600', lineHeight: 35 }}>Built for movement.{'\n'}Designed for comfort.</Text><Copy>Surface temperature, sweat awareness, and your activity in one view.</Copy></Card>
+    <View style={s.grid}>
+      <View style={s.cell}><Card><Text style={s.label}>SURFACE TEMPERATURE</Text><Text style={s.number}>{sample?.temperature.toFixed(1) ?? '--'}<Text style={{ fontSize: 18 }}> C</Text></Text><Copy>{!live ? 'Last reading - not live' : warm ? 'Demo threshold reached' : 'Sensor simulation active'}</Copy></Card></View>
+      <View style={s.cell}><Card><Text style={s.label}>SWEAT / MOISTURE</Text><Text style={s.number}>{sample?.moisture ?? '--'}<Text style={{ fontSize: 18 }}> %</Text></Text><Copy>{!live ? 'Last reading - not live' : sweat ? 'Elevated demo moisture' : 'Relative demo sensor level'}</Copy></Card></View>
+    </View>
+    {warm && <Card><Heading>Temperature awareness alert</Heading><Copy>The simulated surface reading meets your {state.temperatureLimit} C threshold. {state.vibration ? 'A shirt vibration signal is previewed in the notification log.' : 'Vibration preview is off.'}</Copy></Card>}
+    <Card><View style={s.row}><Heading>Hydration check-in</Heading><Text style={s.pill}>{state.water} WATER CHECK-INS</Text></View><Copy>{sweat ? 'Moisture has reached your demo threshold. Consider a water check-in.' : state.due ? 'Your hydration reminder interval has elapsed.' : state.reminders ? `Your reminder interval is ${state.minutes} minutes.` : 'Hydration reminders are off.'}</Copy><Copy>Sweat readings do not determine hydration status.</Copy><Button title="I had some water +" onPress={state.drink} /></Card>
+    <Card><View style={s.row}><Heading>{state.session ? state.session.sport : 'Ready for your next activity?'}</Heading><Text style={s.pill}>{state.session ? duration(state.elapsed) : 'SESSION IDLE'}</Text></View><Copy>{state.session ? 'Activity time is recording. End the activity to save its session summary.' : 'Choose your sport in Activity, then start a timed session.'}</Copy><Button title={state.session ? 'Finish activity' : `Start ${state.sport.toLowerCase()}`} onPress={state.session ? state.finish : state.start} /></Card>
+    <View style={s.row}><Heading>Notifications</Heading><Text style={s.pill}>{state.notices.length} THIS SESSION</Text></View>
+    {state.notices.length ? state.notices.slice(0, 4).map(notice => <Card key={notice.id}><Heading>{notice.title}</Heading><Copy>{notice.detail}</Copy><Text style={s.label}>{new Date(notice.timestamp).toLocaleTimeString()}</Text></Card>) : <Copy>No notifications yet. Try the warm or sweaty demo scenario in Device to preview alerts.</Copy>}
+    {!!state.notices.length && <Button title="Clear notifications" onPress={state.clearNotices} secondary />}
+    <Card><Heading>AI heat-risk prediction</Heading><Text style={s.pill}>FUTURE FEATURE</Text><Copy>Proposed inputs include temperature trends, activity duration, ambient temperature, and humidity. Data collection, model development, and validation are still required. No risk score is generated.</Copy></Card>
+  </Screen>;
 }
-
-export default function HomeScreen() {
-  return (
-    <ThemedView style={styles.container}>
-      <SafeAreaView style={styles.safeArea}>
-        <ThemedView style={styles.heroSection}>
-          <AnimatedIcon />
-          <ThemedText type="title" style={styles.title}>
-            Welcome to&nbsp;Expo
-          </ThemedText>
-        </ThemedView>
-
-        <ThemedText type="code" style={styles.code}>
-          get started
-        </ThemedText>
-
-        <ThemedView type="backgroundElement" style={styles.stepContainer}>
-          <HintRow
-            title="Try editing"
-            hint={<ThemedText type="code">src/app/index.tsx</ThemedText>}
-          />
-          <HintRow title="Dev tools" hint={getDevMenuHint()} />
-          <HintRow
-            title="Fresh start"
-            hint={<ThemedText type="code">npm run reset-project</ThemedText>}
-          />
-        </ThemedView>
-
-        {Platform.OS === 'web' && <WebBadge />}
-      </SafeAreaView>
-    </ThemedView>
-  );
-}
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    justifyContent: 'center',
-    flexDirection: 'row',
-  },
-  safeArea: {
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    alignItems: 'center',
-    gap: Spacing.three,
-    paddingBottom: BottomTabInset + Spacing.three,
-    maxWidth: MaxContentWidth,
-  },
-  heroSection: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    gap: Spacing.four,
-  },
-  title: {
-    textAlign: 'center',
-  },
-  code: {
-    textTransform: 'uppercase',
-  },
-  stepContainer: {
-    gap: Spacing.three,
-    alignSelf: 'stretch',
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.four,
-    borderRadius: Spacing.four,
-  },
-});
