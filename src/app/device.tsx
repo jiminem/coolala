@@ -1,12 +1,11 @@
 import { useAppTheme } from '@/stores/appearance-store';
-import { Image, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { Button, Card, Choices, Copy, Heading, Screen, useAppStyles, useSensors } from '@/components/coolala';
 export default function Device() {
   const s = useAppStyles();
   const { colors } = useAppTheme();
   const state = useSensors();
   return <Screen title="Your shirt. Smarter." subtitle="DEVICE / COOLALA SHIRT 01">
-    <Image source={require('../../assets/images/coolala-prototype.png')} accessibilityLabel="Coolala concept sports shirt, black with red shoulder and side details, front and back views from the assignment" style={{ width: '100%', aspectRatio: 294 / 270, borderRadius: 22 }} resizeMode="contain" />
     <Card><View style={s.row}><Heading>Removable sensor module</Heading><Text style={s.pill}>{state.connected ? 'CONNECTED' : 'DISCONNECTED'}</Text></View><Copy>Surface temperature + moisture / battery 85% (simulated)</Copy><Button title={state.connected ? 'Disconnect preview module' : 'Connect preview module'} onPress={() => state.setConnected(!state.connected)} /><Copy>Remove the electronic module before washing the garment or charging the module. Physical Bluetooth and charging status are not connected in this prototype.</Copy></Card>
     <Card><Heading>Try a sensor scenario</Heading><Choices values={['steady', 'warm', 'sweat'] as const} value={state.scenario} onChange={state.setScenario} label={value => ({ steady: 'Steady', warm: 'Warm', sweat: 'Sweaty' })[value]} /><Copy>Warm sends 37.6 C; Sweaty sends 82% moisture. These are test inputs, not health thresholds. Connect and resume simulation to receive the next sample.</Copy><Button title={state.running ? 'Pause simulation' : 'Resume simulation'} onPress={() => state.setRunning(!state.running)} secondary /></Card>
     <Card><Heading>Adaptive cooling fabric</Heading><Text style={s.pill}>PASSIVE PCM TECHNOLOGY</Text><Copy>Phase change material is proposed to absorb and temporarily store excess heat. Cooling depends on material selection and stored heat being released. The app does not switch the fabric on or measure its remaining cooling capacity.</Copy></Card>
