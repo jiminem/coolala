@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useRef, useState, type ReactNode 
 import { evaluate, simulate, type Scenario, type SensorData } from '@/services/sensors';
 import { previewPhoneVibration } from '@/services/haptics';
 import type { VibrationFeedback } from '@/services/haptics-types';
+import { logWater, type HydrationLog } from '@/services/hydration';
 import { elapsedMs, pauseSession, resumeSession, summarizeSession, type ActivitySession, type ActivityRecord } from '@/services/activity-session';
 
 type Notice = { id: number; title: string; detail: string; timestamp: number };
@@ -16,7 +17,7 @@ function useStateModel() {
   const [moistureLimit, setMoistureLimit] = useState(70);
   const [scenario, setScenario] = useState<Scenario>('steady');
   const [minutes, setMinutes] = useState(30);
-  const [water, setWater] = useState(0);
+  const [hydration, setHydration] = useState<HydrationLog>({ count: 0, entries: [] });
   const [lastDrink, setLastDrink] = useState(() => Date.now());
   const [now, setNow] = useState(() => Date.now());
   const [samples, setSamples] = useState<SensorData[]>([]);
@@ -96,14 +97,14 @@ function useStateModel() {
   return {
     connected, setConnected, running, setRunning, reminders, setReminders, minutes, setMinutes,
     temperatureAlerts, setTemperatureAlerts, vibration, setVibration, temperatureLimit, setTemperatureLimit,
-    moistureLimit, setMoistureLimit, scenario, setScenario, water, samples, notices, sport, setSport,
+    moistureLimit, setMoistureLimit, scenario, setScenario, water: hydration.count, waterEntries: hydration.entries, samples, notices, sport, setSport,
     session, records, lastRecord, start, finish, togglePause, paused: !!session && session.resumedAt === null,
     elapsed: session ? Math.floor(elapsedMs(session, now) / 1000) : 0,
     dismissSummary: () => setLastRecord(null),
     activitySamples,
     due: reminders && now - lastDrink >= minutes * 60000,
     flags: latest && connected && running ? evaluate(latest, temperatureLimit, moistureLimit) : null,
-    drink: () => { setWater(value => value + 1); setLastDrink(Date.now()); },
+    drink: () => { const time = Date.now(); setHydration(previous => logWater(previous, time)); setLastDrink(time); },
     clear: () => setSamples([]), clearNotices: () => setNotices([]),
     vibrationFeedback,
     previewVibration: () => {

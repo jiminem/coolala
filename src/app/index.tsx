@@ -4,6 +4,7 @@ import { Button, Card, Copy, Heading, Screen, useAppStyles, useSensors } from '@
 import { duration } from '@/services/sensors';
 import { Link } from 'expo-router';
 import { useProfile } from '@/stores/profile-store';
+import { HydrationChart } from '@/components/hydration-chart';
 export default function Dashboard() {
   const s = useAppStyles();
   const { colors } = useAppTheme();
@@ -21,7 +22,7 @@ export default function Dashboard() {
       <View style={s.cell}><Card><Text style={s.label}>SWEAT / MOISTURE</Text><Text style={s.number}>{sample?.moisture ?? '--'}<Text style={{ fontSize: 18 }}> %</Text></Text><Copy>{!live ? 'Last reading - not live' : sweat ? 'Elevated preview moisture' : 'Relative preview sensor level'}</Copy></Card></View>
     </View>
     {warm && <Card><Heading>Temperature awareness alert</Heading><Copy>The simulated surface reading meets your {state.temperatureLimit} C threshold. {state.vibration ? 'A shirt vibration signal is previewed in the notification log.' : 'Vibration preview is off.'}</Copy></Card>}
-    <Card><View style={s.row}><Heading>Hydration check-in</Heading><Text style={s.pill}>{state.water} WATER CHECK-INS</Text></View><Copy>{sweat ? 'Moisture has reached your preview threshold. Consider a water check-in.' : state.due ? 'Your hydration reminder interval has elapsed.' : state.reminders ? `Your reminder interval is ${state.minutes} minutes.` : 'Hydration reminders are off.'}</Copy><Copy>Sweat readings do not determine hydration status.</Copy><Button title="I had some water +" onPress={state.drink} /></Card>
+    <Card><View style={s.row}><Heading>Hydration check-in</Heading><Text style={s.pill}>{state.water} WATER CHECK-INS</Text></View><Copy>{sweat ? 'Moisture has reached your preview threshold. Consider a water check-in.' : state.due ? 'Your hydration reminder interval has elapsed.' : state.reminders ? `Your reminder interval is ${state.minutes} minutes.` : 'Hydration reminders are off.'}</Copy><HydrationChart entries={state.waterEntries} count={state.water} /><Button title="I had some water +" onPress={state.drink} /><Copy>Each tap logs one check-in and moves the graph. This tracks your check-ins, not water volume or hydration status. Records reset on reload.</Copy></Card>
     <Card><View style={s.row}><Heading>{state.session ? state.session.sport : 'Ready for your next activity?'}</Heading><Text style={s.pill}>{state.session ? duration(state.elapsed) : 'SESSION IDLE'}</Text></View><Copy>{state.session ? state.paused ? 'Your activity is paused. Resume or finish it in Activity.' : 'Your activity is in progress. Open Activity for the map, readings, and session controls.' : 'Choose your sport in Activity, then start a timed session.'}</Copy><Link href="/activity" style={s.link}>{state.session ? 'Open current activity' : 'Choose an activity'}</Link></Card>
     <View style={s.row}><Heading>Notifications</Heading><Text style={s.pill}>{state.notices.length} THIS SESSION</Text></View>
     {state.notices.length ? state.notices.slice(0, 4).map(notice => <Card key={notice.id}><Heading>{notice.title}</Heading><Copy>{notice.detail}</Copy><Text style={s.label}>{new Date(notice.timestamp).toLocaleTimeString()}</Text></Card>) : <Copy>No notifications yet. Try the warm or sweaty preview scenario in Device to preview alerts.</Copy>}

@@ -19,6 +19,7 @@ Use Expo Go for the simulated prototype, or `npm run web` for the browser versio
 - One activity session with Start, Pause/Resume, Finish, and a saved summary. Paused time and readings are excluded.
 - Demo device connect/disconnect controls.
 - Hydration logging and configurable foreground reminder intervals.
+- Animated hydration check-in chart: each drink button tap adds a timestamp, extends the cumulative line, and pulses the latest point. Reduced-motion preferences are respected. It counts check-ins rather than estimating water volume or hydration status; records reset on reload.
 - Shared state across all four Expo Router tabs.
 - Responsive full-screen web application with the assignment's shirt illustration.
 - White default appearance with a red accent, plus dark mode. Switch in any screen header or Profile > Settings > Appearance. Browser preference is saved locally; it does not reset the current activity.
