@@ -3,6 +3,7 @@ import { initialFriends, type DemoFriend, canViewMe } from '@/services/friends-d
 
 function useProfileModel() {
   const [name, setName] = useState('Nana');
+  const [bio, setBio] = useState('Move comfortably. Stay connected.');
   const [loggedIn, setLoggedIn] = useState(false);
   const [sharing, setSharing] = useState(false);
   const [now, setNow] = useState(() => Date.now());
@@ -53,7 +54,13 @@ function useProfileModel() {
     return true;
   }
   return {
-    name, loggedIn, login, logout, sharing, startSharing: () => { if (loggedIn) setSharing(true); }, stopSharing,
+    name, bio, loggedIn, login, logout, sharing, startSharing: () => { if (loggedIn) setSharing(true); }, stopSharing,
+    updateProfile: (displayName: string, description: string) => {
+      if (!displayName.trim()) return false;
+      setName(displayName.trim().slice(0, 30));
+      setBio(description.trim().slice(0, 140));
+      return true;
+    },
     now, position, friends, updateFriend, invite, checkIn, help,
     viewers: friends.filter(friend => canViewMe(friend, loggedIn, sharing)),
     removeFriend: (id: string) => setFriends(old => old.filter(friend => friend.id !== id)),
