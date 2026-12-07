@@ -1,10 +1,14 @@
 import type { ReactNode } from 'react';
+import { useAppTheme } from '@/stores/appearance-store';
 
 export function AppViewport({ children }: { children: ReactNode }) {
+  const { colors, mode } = useAppTheme();
   return <div className="coolala-web-app">
     <title>Coolala | Smart Cooling Sportswear</title>
+    <meta name="theme-color" content={colors.background} />
     <style>{`
-      html, body, #root { margin: 0; width: 100%; height: 100%; background: #180E10; }
+      html, body, #root { margin: 0; width: 100%; height: 100%; background: ${colors.background}; }
+      :root { color-scheme: ${mode}; }
       body { overscroll-behavior: none; }
       .coolala-web-app {
         display: flex; flex-direction: column;
@@ -14,11 +18,11 @@ export function AppViewport({ children }: { children: ReactNode }) {
         padding-left: env(safe-area-inset-left, 0px);
         padding-right: env(safe-area-inset-right, 0px);
         padding-bottom: env(safe-area-inset-bottom, 0px);
-        background: #180E10;
+        background: ${colors.background};
       }
       .coolala-web-app > div { flex: 1; min-height: 0; }
       .coolala-web-app a, .coolala-web-app [role="button"] { touch-action: manipulation; }
-      .coolala-web-app :focus-visible { outline: 2px solid #ff8d97; outline-offset: -3px; }
+      .coolala-web-app :focus-visible { outline: 2px solid ${colors.accentText}; outline-offset: -3px; }
     `}</style>
     {children}
   </div>;

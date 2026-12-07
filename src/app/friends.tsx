@@ -1,12 +1,15 @@
+import { useAppTheme } from '@/stores/appearance-store';
 import { useState } from 'react';
 import { Link } from 'expo-router';
 import { Switch, Text, TextInput, View } from 'react-native';
-import { Button, Card, Choices, Copy, Heading, Screen, s } from '@/components/coolala';
+import { Button, Card, Choices, Copy, Heading, Screen, useAppStyles } from '@/components/coolala';
 import { FriendsMap, type MapMarker } from '@/components/friends-map';
 import { useProfile } from '@/stores/profile-store';
 import { canViewFriend, canViewMe, distanceLabel, locationAge } from '@/services/friends-demo';
 
 export default function Friends() {
+  const s = useAppStyles();
+  const { colors } = useAppTheme();
   const profile = useProfile();
   const [selected, setSelected] = useState('aina');
   const [draft, setDraft] = useState('');
@@ -38,13 +41,13 @@ export default function Friends() {
           <View style={s.row}><Text style={[s.copy, { flex: 1 }]}>Let {friend.name} see my preview location</Text><Switch accessibilityLabel={`Share my preview location with ${friend.name}`} disabled={!profile.sharing} value={profile.sharing && friend.iShareWithThem} onValueChange={value => profile.updateFriend(friend.id, { iShareWithThem: value })} trackColor={{ true: '#D74B63', false: '#70545E' }} /></View>
           {!profile.sharing && <Copy>Start sharing above to enable this control.</Copy>}
           <Button title={selected === friend.id ? `${friend.name} selected` : `Select ${friend.name}`} onPress={() => setSelected(friend.id)} secondary />
-          {selected === friend.id && <View style={{ gap: 12, borderTopWidth: 1, borderTopColor: '#61404B', paddingTop: 16 }}><Text style={s.label}>SIMULATE YOUR FRIEND</Text><Copy>These switches only act out the other person&apos;s choices for this demonstration.</Copy><View style={s.row}><Copy>{friend.name} shares with me</Copy><Switch accessibilityLabel={`Simulate ${friend.name} sharing with me`} value={friend.sharesWithMe} onValueChange={value => profile.updateFriend(friend.id, { sharesWithMe: value, updatedAt: Date.now() })} trackColor={{ true: '#D74B63', false: '#70545E' }} /></View><View style={s.row}><Copy>{friend.name} is online</Copy><Switch accessibilityLabel={`Simulate ${friend.name} online`} value={friend.online} onValueChange={value => profile.updateFriend(friend.id, { online: value })} trackColor={{ true: '#D74B63', false: '#70545E' }} /></View></View>}
+          {selected === friend.id && <View style={{ gap: 12, borderTopWidth: 1, borderTopColor: colors.border, paddingTop: 16 }}><Text style={s.label}>SIMULATE YOUR FRIEND</Text><Copy>These switches only act out the other person&apos;s choices for this demonstration.</Copy><View style={s.row}><Copy>{friend.name} shares with me</Copy><Switch accessibilityLabel={`Simulate ${friend.name} sharing with me`} value={friend.sharesWithMe} onValueChange={value => profile.updateFriend(friend.id, { sharesWithMe: value, updatedAt: Date.now() })} trackColor={{ true: '#D74B63', false: '#70545E' }} /></View><View style={s.row}><Copy>{friend.name} is online</Copy><Switch accessibilityLabel={`Simulate ${friend.name} online`} value={friend.online} onValueChange={value => profile.updateFriend(friend.id, { online: value })} trackColor={{ true: '#D74B63', false: '#70545E' }} /></View></View>}
         </>}
         <Button title={friend.status === 'pending' ? 'Cancel request' : `Remove ${friend.name}`} onPress={() => profile.removeFriend(friend.id)} secondary />
       </Card>;
     })}
     {!profile.friends.length && <Copy>Your circle is empty. Add a fictional friend below.</Copy>}
-    <Card><Heading>Add a friend</Heading><Copy>Enter a fictional name to try a friend request. No invitation is sent to a real person.</Copy><TextInput accessibilityLabel="Fictional friend name" value={draft} onChangeText={setDraft} maxLength={30} placeholder="e.g. Sara" placeholderTextColor="#BA96A1" style={s.input} /><Button title="Create friend request" onPress={() => { const added = profile.invite(draft); setMessage(added ? 'Preview request created. Simulate acceptance in the new friend card.' : 'Use a different, non-empty friend name.'); if (added) setDraft(''); }} />{!!message && <Text accessibilityLiveRegion="polite" style={s.copy}>{message}</Text>}</Card>
+    <Card><Heading>Add a friend</Heading><Copy>Enter a fictional name to try a friend request. No invitation is sent to a real person.</Copy><TextInput accessibilityLabel="Fictional friend name" value={draft} onChangeText={setDraft} maxLength={30} placeholder="e.g. Sara" placeholderTextColor={colors.muted} style={s.input} /><Button title="Create friend request" onPress={() => { const added = profile.invite(draft); setMessage(added ? 'Preview request created. Simulate acceptance in the new friend card.' : 'Use a different, non-empty friend name.'); if (added) setDraft(''); }} />{!!message && <Text accessibilityLiveRegion="polite" style={s.copy}>{message}</Text>}</Card>
     <Card><Heading>Check in with your circle</Heading><Copy>Try the messages friends could use to check on one another. This preview sends no messages or emergency alerts.</Copy><Button title="Preview: I am OK" onPress={profile.sendCheckIn} /><Button title="Preview: Ask friends to check in" onPress={profile.previewHelp} secondary />{profile.checkIn && <View style={{ gap: 8 }}><Text style={s.pill}>{profile.help ? 'CHECK-IN REQUEST PREVIEW' : 'CHECK-IN PREVIEW'}</Text><Copy>{profile.name}: {profile.checkIn}</Copy><Copy>Preview recipients: {profile.friends.filter(friend => friend.status === 'accepted').map(friend => friend.name).join(', ') || 'no accepted friends'}.</Copy></View>}</Card>
     <Copy>This fictional map is not a rescue or emergency service. A real browser app can stop updating when closed, offline, or when the phone locks; an old position must always be shown as last known.</Copy>
   </Screen>;

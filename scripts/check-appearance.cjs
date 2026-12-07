@@ -1,0 +1,34 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const ts = require('typescript');
+const vm = require('node:vm');
+const output = ts.transpileModule(fs.readFileSync('src/services/theme-preference.web.ts', 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText;
+function load(window) {
+  const context = { exports: {} };
+  if (window) context.window = window;
+  vm.runInNewContext(output, context);
+  return context.exports;
+}
+let stored = null;
+let storageEvent;
+const browser = { localStorage: { getItem: () => stored, setItem: (_, value) => { stored = value; } }, addEventListener: (_, handler) => { storageEvent = handler; }, removeEventListener: () => {} };
+assert.equal(load().readMode(), 'light', 'Server rendering defaults to light');
+const theme = load(browser);
+assert.equal(theme.readMode(), 'light');
+let updates = 0;
+const unsubscribe = theme.subscribeMode(() => updates++);
+theme.saveMode('dark');
+assert.equal(theme.readMode(), 'dark');
+assert.equal(updates, 1);
+assert.equal(load(browser).readMode(), 'dark', 'Reload restores saved choice');
+stored = 'light'; storageEvent({key: 'coolala-appearance'});
+assert.equal(theme.readMode(), 'light', 'Other tabs update the current view');
+stored = 'invalid'; storageEvent({key: 'coolala-appearance'});
+assert.equal(theme.readMode(), 'light', 'Invalid values use the safe default');
+unsubscribe();
+theme.saveMode('light');
+assert.equal(updates, 3, 'Unsubscribed consumers stop receiving updates');
+const restricted = load({localStorage: { getItem() {throw Error('Blocked');}, setItem() {throw Error('Blocked');} }});
+restricted.saveMode('dark');
+assert.equal(restricted.readMode(), 'dark', 'Theme still switches when storage is unavailable');
+console.log('9 appearance default, persistence, storage, subscription, and cross-tab checks passed.');

@@ -21,6 +21,7 @@ Use Expo Go for the simulated prototype, or `npm run web` for the browser versio
 - Hydration logging and configurable foreground reminder intervals.
 - Shared state across all four Expo Router tabs.
 - Responsive full-screen web application with the assignment's shirt illustration.
+- White default appearance with a red accent, plus dark mode. Switch in any screen header or Profile > Settings > Appearance. Browser preference is saved locally; it does not reset the current activity.
 - Temperature and sweat threshold alerts with configurable demo triggers.
 - Timed sports activities and session summaries.
 - Shirt vibration preview and cooling-zone/module-care information.

@@ -1,9 +1,12 @@
+import { useAppTheme } from '@/stores/appearance-store';
 import { Text, View } from 'react-native';
-import { Button, Card, Copy, Heading, Screen, s, useSensors } from '@/components/coolala';
+import { Button, Card, Copy, Heading, Screen, useAppStyles, useSensors } from '@/components/coolala';
 import { duration } from '@/services/sensors';
 import { Link } from 'expo-router';
 import { useProfile } from '@/stores/profile-store';
 export default function Dashboard() {
+  const s = useAppStyles();
+  const { colors } = useAppTheme();
   const state = useSensors();
   const profile = useProfile();
   const sample = state.samples.at(-1);
@@ -12,7 +15,7 @@ export default function Dashboard() {
   const sweat = state.reminders && state.flags?.sweat;
   return <Screen title="Stay in your element." subtitle="OVERVIEW / SMART COOLING SPORTSWEAR">
     <Card><Heading>{profile.loggedIn ? `Welcome back, ${profile.name}.` : 'Meet your Coolala circle.'}</Heading><Copy>{profile.loggedIn ? `${profile.friends.filter(friend => friend.status === 'accepted').length} preview friends / ${profile.sharing ? `${profile.viewers.length} can see your simulated position` : 'location sharing off'}` : 'Log in as Nana to explore fictional friends and mutual location sharing.'}</Copy><Link href={profile.loggedIn ? '/friends' : '/profile'} style={s.link}>{profile.loggedIn ? 'Open my friends map' : 'Open Nana profile'}</Link></Card>
-    <Card dark><View style={s.row}><Text style={s.pill}>{live ? 'SIMULATION LIVE' : 'READINGS PAUSED'}</Text><Text style={s.copy}>Shirt 01 / {state.connected ? '85% battery (simulated)' : 'Disconnected'}</Text></View><Text style={{ color: '#FFF0F2', fontSize: 27, fontWeight: '600', lineHeight: 35 }}>Built for movement.{'\n'}Designed for comfort.</Text><Copy>Surface temperature, sweat awareness, and your activity in one view.</Copy></Card>
+    <Card dark><View style={s.row}><Text style={s.pill}>{live ? 'SIMULATION LIVE' : 'READINGS PAUSED'}</Text><Text style={s.copy}>Shirt 01 / {state.connected ? '85% battery (simulated)' : 'Disconnected'}</Text></View><Text style={{ color: colors.text, fontSize: 27, fontWeight: '600', lineHeight: 35 }}>Built for movement.{'\n'}Designed for comfort.</Text><Copy>Surface temperature, sweat awareness, and your activity in one view.</Copy></Card>
     <View style={s.grid}>
       <View style={s.cell}><Card><Text style={s.label}>SURFACE TEMPERATURE</Text><Text style={s.number}>{sample?.temperature.toFixed(1) ?? '--'}<Text style={{ fontSize: 18 }}> C</Text></Text><Copy>{!live ? 'Last reading - not live' : warm ? 'Preview threshold reached' : 'Sensor simulation active'}</Copy></Card></View>
       <View style={s.cell}><Card><Text style={s.label}>SWEAT / MOISTURE</Text><Text style={s.number}>{sample?.moisture ?? '--'}<Text style={{ fontSize: 18 }}> %</Text></Text><Copy>{!live ? 'Last reading - not live' : sweat ? 'Elevated preview moisture' : 'Relative preview sensor level'}</Copy></Card></View>

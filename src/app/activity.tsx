@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { Button, Card, Choices, Copy, Heading, Screen, s, useSensors } from '@/components/coolala';
+import { Button, Card, Choices, Copy, Heading, Screen, useAppStyles, useSensors } from '@/components/coolala';
 import { duration } from '@/services/sensors';
 import { RoutePlayback } from '@/components/route-playback';
 import { sports, isRouteSport, type ActivityRecord } from '@/services/activity-session';
 
 function Summary({ record }: { record: ActivityRecord }) {
+  const s = useAppStyles();
   return <View style={{ gap: 12 }}><View style={s.row}><Heading>{record.sport}</Heading><Text style={s.pill}>{duration(record.seconds)} ACTIVE</Text></View>
     <Copy>{new Date(record.id).toLocaleString()}</Copy>
     {record.distance !== null && <Copy>Simulated distance: {(record.distance / 1000).toFixed(2)} km</Copy>}
@@ -14,6 +15,7 @@ function Summary({ record }: { record: ActivityRecord }) {
   </View>;
 }
 export default function Activity() {
+  const s = useAppStyles();
   const state = useSensors();
   const [showHistory, setShowHistory] = useState(false);
   const [selectedRecord, setSelectedRecord] = useState<number | null>(null);
