@@ -28,6 +28,7 @@ Use Expo Go for the simulated prototype, or `npm run web` for the browser versio
 - Tap-to-test phone vibration in Device, with unsupported/blocked-browser feedback. This requests two 200 ms buzzes separated by 150 ms; browsers cannot confirm that hardware actually vibrated.
 - Nana demo profile with local login/logout (no password or authentication service).
 - Profile hub with editable name/bio, Progress/Activities/Gallery/More tabs, 12-week distance chart, sport filter, active-week streak, and monthly activity calendar based on saved sessions. The Share action copies only the generic app link; no local profile or locations are published.
+- Profile photo picker in the avatar and Edit profile. JPG/PNG/WebP images up to 10 MB are resized locally to a 512 px square. Only the resulting photo is stored in this browser; nothing is uploaded or added to the public site. Remove photo returns to the initial avatar. Native app builds currently display the avatar; choosing a photo is available in the browser version.
 - Fictional friend requests, acceptance, removal, and individually controlled mutual sharing.
 - Simulated map movement, friend-view preview, last-known offline positions, and check-in previews.
 - Light fictional route map with a red trail, moving marker, distance, and pace, all driven by the activity timer. Court and gym sports hide route metrics.

@@ -1,0 +1,38 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const ts = require('typescript');
+const vm = require('node:vm');
+const output = ts.transpileModule(fs.readFileSync('src/services/profile-photo.web.ts', 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText;
+const fakePhoto = 'data:image/jpeg;base64,/9j/AA==';
+let stored = null;
+let event;
+const window = { localStorage: { getItem: () => stored, setItem: (_, value) => { stored = value; }, removeItem: () => { stored = null; } }, addEventListener: (_, listener) => { event = listener; }, removeEventListener: () => {} };
+function load(browser) {
+  const context = { exports: {} };
+  if (browser) context.window = browser;
+  vm.runInNewContext(output, context);
+  return context.exports;
+}
+const store = load(window);
+assert.equal(store.readPhoto(), null);
+assert.equal(store.validPhoto('https://example.com/private-photo.jpg'), false, 'Remote URLs cannot be stored');
+assert.equal(store.validPhoto('data:image/svg+xml;base64,AA=='), false);
+assert.equal(store.validPhoto('data:image/jpeg;base64,' + 'A'.repeat(2000000)), false);
+let updates = 0;
+const unsubscribe = store.subscribePhoto(() => updates++);
+assert.equal(store.savePhoto(fakePhoto), true);
+assert.equal(store.readPhoto(), fakePhoto);
+assert.equal(load(window).readPhoto(), fakePhoto, 'Selection survives browser reload');
+assert.equal(updates, 1);
+stored = null; event({ key: 'coolala-profile-photo' });
+assert.equal(store.readPhoto(), null, 'Removal in another tab updates the avatar');
+assert.throws(() => store.savePhoto('javascript:alert(1)'));
+store.savePhoto(fakePhoto);
+store.savePhoto(null);
+assert.equal(stored, null);
+unsubscribe();
+const restricted = load({localStorage: {getItem() {throw Error('Denied');},setItem() {throw Error('Quota');},removeItem() {throw Error('Denied');}}});
+assert.equal(restricted.savePhoto(fakePhoto), false);
+assert.equal(restricted.readPhoto(), fakePhoto, 'Storage failure retains in-memory preview');
+assert.equal(load().readPhoto(), null, 'SSR does not require a browser');
+console.log('14 local profile-photo persistence, validation, privacy, and fallback checks passed.');
