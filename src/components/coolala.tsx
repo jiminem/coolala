@@ -10,7 +10,7 @@ export function Screen({ title, subtitle, children }: { title: string; subtitle:
   const { mode, setMode } = useAppTheme();
   return <SafeAreaView style={s.safe} edges={['top', 'left', 'right']}>
     <ScrollView contentContainerStyle={[s.page, compact && { paddingHorizontal: 16, paddingTop: 18, gap: 14 }]}>
-      <View style={s.row}><View><Text style={s.brand}>coolala<Text style={{ color: '#F15B6B' }}> /</Text></Text><Text style={s.label}>BY VENTICORE TECHNOLOGIES</Text></View><Pressable accessibilityRole="button" accessibilityLabel={mode === 'light' ? 'Switch to dark mode' : 'Switch to light mode'} onPress={() => setMode(mode === 'light' ? 'dark' : 'light')} style={{ minHeight: 44, justifyContent: 'center' }}><Text style={s.pill}>{mode === 'light' ? 'DARK MODE' : 'LIGHT MODE'}</Text></Pressable></View>
+      <View style={s.row}><View><Text style={s.brand}>coolala<Text style={{ color: '#F15B6B' }}> /</Text></Text><Text style={s.label}>BY VENTICORE TECHNOLOGIES</Text></View><Pressable accessibilityRole="button" accessibilityLabel={mode === 'light' ? 'Switch to dark mode' : 'Switch to light mode'} onPress={() => setMode(mode === 'light' ? 'dark' : 'light')} style={[s.themeToggle]}><Text accessible={false} style={[s.themeIcon]}>{mode === 'light' ? '\u263e' : '\u2600'}</Text></Pressable></View>
       <View style={{ marginTop: 16, marginBottom: 8 }}><Text style={s.label}>{subtitle}</Text><Text accessibilityRole="header" style={[s.title, compact && { fontSize: 29, lineHeight: 35 }]}>{title}</Text></View>
       {children}
       <Text style={s.foot}>Coolala Smart Cooling Sportswear - ENT600 prototype{'\n'}Simulated surface readings, not core body temperature.{'\n'}Awareness information only; no validated heat-risk prediction.</Text>
@@ -43,6 +43,8 @@ export function useAppStyles() {
 }
 const createStyles = (colors: AppColors) => StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
+  themeToggle: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.pill },
+  themeIcon: { fontSize: 25, lineHeight: 30, color: colors.accentText },
   page: { width: '100%', maxWidth: 840, alignSelf: 'center', padding: 24, gap: 16, paddingBottom: 36 },
   row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap' },
   brand: { fontSize: 32, fontWeight: '800', letterSpacing: -1.5, color: colors.text },
