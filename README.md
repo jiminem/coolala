@@ -22,6 +22,7 @@ Use Expo Go for the simulated prototype, or `npm run web` for the browser versio
 - Animated hydration check-in chart: each drink button tap adds a timestamp, extends the cumulative line, and pulses the latest point. Reduced-motion preferences are respected. It counts check-ins rather than estimating water volume or hydration status; records reset on reload.
 - Shared state across all four Expo Router tabs.
 - Responsive full-screen web application with the assignment's shirt illustration.
+- Coolala V-mark and white/red wordmark branding in `assets/brand/`, used for the header, app icon, favicon, splash, Android adaptive icon, and iOS icon layers. Web home-screen icons and manifest are in `public/`. Source geometry is in `assets/brand/mark.svg`; PNG variants can be rebuilt on Windows using `scripts/build-brand-assets.ps1` from the project root. The digital badge uses a flat black background for clarity at small sizes.
 - White default appearance with a red accent, plus dark mode. Switch in any screen header or Profile > Settings > Appearance. Browser preference is saved locally; it does not reset the current activity.
 - Temperature and sweat threshold alerts with configurable demo triggers.
 - Timed sports activities and session summaries.

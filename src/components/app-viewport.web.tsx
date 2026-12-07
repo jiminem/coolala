@@ -6,6 +6,8 @@ export function AppViewport({ children }: { children: ReactNode }) {
   return <div className="coolala-web-app">
     <title>Coolala | Smart Cooling Sportswear</title>
     <meta name="theme-color" content={colors.background} />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
     <style>{`
       html, body, #root { margin: 0; width: 100%; height: 100%; background: ${colors.background}; }
       :root { color-scheme: ${mode}; }

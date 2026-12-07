@@ -2,6 +2,7 @@ import { useMemo, type ReactNode } from 'react';
 import { useAppTheme, type AppColors } from '@/stores/appearance-store';
 import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { BrandBadge } from '@/components/brand-badge';
 export { SensorProvider, useSensors } from '@/stores/sensor-store';
 export function Screen({ title, subtitle, children, hideHeading = false }: { title: string; subtitle: string; children: ReactNode; hideHeading?: boolean }) {
   const s = useAppStyles();
@@ -10,7 +11,7 @@ export function Screen({ title, subtitle, children, hideHeading = false }: { tit
   const { mode, setMode } = useAppTheme();
   return <SafeAreaView style={s.safe} edges={['top', 'left', 'right']}>
     <ScrollView contentContainerStyle={[s.page, compact && { paddingHorizontal: 16, paddingTop: 18, gap: 14 }]}>
-      <View style={s.row}><View><Text style={s.brand}>coolala<Text style={{ color: '#F15B6B' }}> /</Text></Text><Text style={s.label}>BY VENTICORE TECHNOLOGIES</Text></View><Pressable accessibilityRole="button" accessibilityLabel={mode === 'light' ? 'Switch to dark mode' : 'Switch to light mode'} onPress={() => setMode(mode === 'light' ? 'dark' : 'light')} style={[s.themeToggle]}><Text accessible={false} style={[s.themeIcon]}>{mode === 'light' ? '\u263e' : '\u2600'}</Text></Pressable></View>
+      <View style={s.row}><View style={{ gap: 6 }}><BrandBadge /><Text style={s.label}>BY VENTICORE TECHNOLOGIES</Text></View><Pressable accessibilityRole="button" accessibilityLabel={mode === 'light' ? 'Switch to dark mode' : 'Switch to light mode'} onPress={() => setMode(mode === 'light' ? 'dark' : 'light')} style={[s.themeToggle]}><Text accessible={false} style={[s.themeIcon]}>{mode === 'light' ? '\u263e' : '\u2600'}</Text></Pressable></View>
       {!hideHeading && <View style={{ marginTop: 16, marginBottom: 8 }}><Text style={s.label}>{subtitle}</Text><Text accessibilityRole="header" style={[s.title, compact && { fontSize: 29, lineHeight: 35 }]}>{title}</Text></View>}
       {children}
       <Text style={s.foot}>Coolala Smart Cooling Sportswear - ENT600 prototype{'\n'}Simulated surface readings, not core body temperature.{'\n'}Awareness information only; no validated heat-risk prediction.</Text>
